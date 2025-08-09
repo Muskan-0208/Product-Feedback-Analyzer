@@ -1,0 +1,454 @@
+{
+  "name": "With google sheet trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analyze the following feedback. Return:\n1. Sentiment (Positive, Negative, Neutral)\n2. Summary in 1-2 lines\n3. Key issues (if any)\n\nFeedback: \"{{ $json[\"Feedback\"]\n}}\"\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        880,
+        -288
+      ],
+      "id": "5d5a9e1c-e2ac-4b48-844e-90fc79106233",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Lq7h4lhzrLRoDuye",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d7942c96-ff82-4258-8ff8-f559d779915e",
+              "leftValue": "={{ $json.Sentiment }}",
+              "rightValue": "Negative",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -512
+      ],
+      "id": "7a90b8fb-406a-4a11-9ce2-97507d216bd5",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "muskan22csu123@ncuindia.edu",
+        "subject": "=Negative Feedback of {{ $json['Product name '] }}",
+        "message": "=customer has set the negative feedback of  {{ $json['Product name '] }}. \nHere is the summary of the feedback : {{ $json.Summary }}\nthe key issues are (if no there then empty) {{ $json['Key Issues'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        -528
+      ],
+      "id": "1e79a564-c10b-4468-bb14-4d65ed37c109",
+      "name": "Send a message",
+      "webhookId": "e5d2741d-04e5-429c-a34b-956bfe19aae0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KVPyoePYvHBF6a3L",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            },
+            {}
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c",
+          "mode": "list",
+          "cachedResultName": "Feedbackdata",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1704179643,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c/edit#gid=1704179643"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -368
+      ],
+      "id": "7b7ba6d5-aa53-4e18-9f91-162261931637",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "kyqcqsSgJoWf4Gui",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        -288
+      ],
+      "id": "9c215a70-2417-4a17-a521-78b0ca720c69",
+      "name": "Wait",
+      "webhookId": "94b5ffdb-6f38-449c-af36-7762f1bfca0a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        688,
+        -384
+      ],
+      "id": "8a590975-d9ef-4cce-9a6d-d55ec01d5887",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f86bfa38-6b7c-4ce3-b3b8-ba29ee945137",
+              "leftValue": "={{ $json.Sentiment }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -368
+      ],
+      "id": "f3872825-b714-4037-942c-f68eeb3ed1e1",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -368
+      ],
+      "id": "6ace09c6-7b21-4844-a312-2b997b4c6c75",
+      "name": "Wait2",
+      "webhookId": "94b5ffdb-6f38-449c-af36-7762f1bfca0a"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c",
+          "mode": "list",
+          "cachedResultName": "Feedbackdata",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1704179643,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sUzcdIvjKycZfFdyM9sN9wn67DSp9zehlr2otmJkf2c/edit#gid=1704179643"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sentiment": "={{ $('Message a model').item.json.choices[0].message.content.Sentiment }}",
+            "Summary": "={{ $('Message a model').item.json.choices[0].message.content.Summary }}",
+            "Key Issues": "={{ $('Message a model').item.json.choices[0].message.content.KeyIssues }}",
+            "Review_ID": "={{ $('If2').item.json.Review_ID }}",
+            "Name": "={{ $('If2').item.json.Name }}",
+            "Product name ": "={{ $('If2').item.json['Product name '] }}",
+            "Feedback": "={{ $('If2').item.json.Feedback }}"
+          },
+          "matchingColumns": [
+            "Review_ID"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Product name ",
+              "displayName": "Product name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Review_ID",
+              "displayName": "Review_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Key Issues",
+              "displayName": "Key Issues",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1392,
+        -288
+      ],
+      "id": "d2b1a1a3-465b-458d-a51c-1fa6c8519647",
+      "name": "Append or update row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gGqaLuDoisT5XrEi",
+          "name": "Google Sheets account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "da4f21a7-b49d-4109-b036-6619fe39f9f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ea6dc836122d4c626af192156666bcab69fb36b1aae425c211af4b9cb18ff53b"
+  },
+  "id": "39B3xoWAzrFLyrag",
+  "tags": []
+}
